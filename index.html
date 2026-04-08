@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sales Pro</title>
+<style>
+:root {
+  --primary:#C3D809; --dark:#222022; --black:#000; --white:#F5F5F5;
+  --muted: rgba(245,245,245,.68); --card: rgba(255,255,255,.05); --border: rgba(255,255,255,.10);
+  --success:#22C55E; --danger:#EF4444; --warning:#F59E0B;
+  --admin-bg:#EDF1F5; --admin-blue:#0145F2;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family: Inter, Arial, sans-serif; color:var(--white);
+  background: linear-gradient(135deg, #000 0%, #222022 55%, #121212 100%);
+  min-height:100vh;
+}
+.wrap { max-width:1280px; margin:0 auto; padding:18px; }
+.hidden { display:none !important; }
+.topbar {
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  padding:15px 18px; border-radius:28px; border:1px solid var(--border);
+  background:rgba(0,0,0,.22); backdrop-filter: blur(16px);
+  position:sticky; top:10px; z-index:8;
+}
+.brand small { display:block; font-size:12px; letter-spacing:.34em; text-transform:uppercase; color:var(--muted); }
+.brand h1 { margin:4px 0 0; color:var(--primary); font-size:26px; cursor:pointer; user-select:none; }
+button, .btn {
+  border:none; border-radius:18px; padding:14px 18px; font-weight:800; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+  transition:.2s transform,.2s opacity,.2s background;
+}
+button:hover,.btn:hover { transform:translateY(-2px); }
+button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+.btn-main { background:var(--primary); color:#000; }
+.btn-ghost { background:rgba(255,255,255,.05); color:var(--white); border:1px solid var(--border); }
+.card {
+  background:var(--card); border:1px solid var(--border); border-radius:30px; padding:26px;
+  box-shadow:0 18px 60px rgba(0,0,0,.28); backdrop-filter: blur(12px);
+}
+.grid { display:grid; gap:18px; }
+.grid-2 { grid-template-columns:1.1fr .9fr; }
+.tag {
+  display:inline-flex; padding:10px 14px; border-radius:999px; border:1px solid var(--border);
+  font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted);
+}
+.hero h2 {
+  margin:14px 0 0; font-size:clamp(36px,6vw,72px); line-height:1.02; font-weight:900; letter-spacing:-.03em;
+}
+.hero p { color:var(--muted); font-size:18px; line-height:1.78; max-width:860px; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
+.mini {
+  border:1px solid var(--border); background:rgba(255,255,255,.03); border-radius:24px; padding:16px;
+}
+.mini .label { color:var(--muted); font-size:14px; }
+.mini .value { font-size:30px; font-weight:900; margin-top:8px; }
+label { display:block; margin:0 0 8px; color:var(--muted); font-size:14px; }
+input, textarea, select {
+  width:100%; padding:14px 16px; border-radius:18px; border:1px solid var(--border); outline:none;
+  background:rgba(255,255,255,.05); color:var(--white); font-size:15px;
+}
+textarea { min-height:110px; resize:vertical; }
+.muted { color:var(--muted); }
+.small { font-size:13px; }
+.history { display:grid; gap:10px; }
+.history .item { border:1px solid var(--border); border-radius:20px; padding:15px; background:rgba(255,255,255,.03); }
+.test-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:18px; }
+.test-card { border:1px solid var(--border); border-radius:26px; padding:20px; background:rgba(255,255,255,.04); display:flex; flex-direction:column; gap:12px; }
+.pill { display:inline-flex; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+.pill.ok { background:rgba(34,197,94,.18); color:#a8f3bf; }
+.pill.no { background:rgba(239,68,68,.18); color:#ffb5b5; }
+.pill.vip { background:rgba(245,158,11,.18); color:#ffd483; }
+.progress { height:8px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.08); }
+.progress > span { display:block; height:100%; background:var(--primary); }
+.question-title { font-size:30px; line-height:1.26; font-weight:900; margin:14px 0; }
+.options { display:grid; gap:12px; margin-top:12px; }
+.option { border:1px solid var(--border); border-radius:20px; padding:16px 18px; background:rgba(255,255,255,.03); cursor:pointer; }
+.option.selected { background:var(--primary); color:#000; border-color:transparent; }
+.noteLine {
+  margin-top:16px; border:1px solid rgba(195,216,9,.18); background:rgba(195,216,9,.08); color:#e7f5a8;
+  border-radius:18px; padding:12px 14px; font-size:14px; line-height:1.6;
+}
+.iqImg {
+  margin-top:14px; border:1px dashed rgba(255,255,255,.18); border-radius:22px; padding:18px; text-align:center; color:var(--muted);
+}
+.result-big { font-size:92px; line-height:1; font-weight:900; color:var(--primary); }
+.score-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
+.psych-panel {
+  background: radial-gradient(circle at top, rgba(8,51,28,.95) 0%, rgba(1,18,8,.97) 50%, rgba(0,0,0,.98) 100%);
+  border:1px solid rgba(81,255,141,.08); border-radius:32px; padding:24px;
+  box-shadow: inset 0 0 50px rgba(16,185,129,.06), 0 22px 70px rgba(0,0,0,.35);
+}
+.psych-title { font-size:40px; font-weight:900; letter-spacing:-.03em; }
+.psych-sub { color:#9bd5a7; margin-top:4px; }
+.radarBox {
+  display:grid; grid-template-columns:1fr; gap:14px; margin-top:18px;
+}
+.catList { display:grid; gap:10px; margin-top:10px; }
+.catRow { display:grid; grid-template-columns:auto 1fr auto auto; gap:10px; align-items:center; }
+.barWrap { height:6px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden; margin-top:4px; }
+.barWrap span { display:block; height:100%; border-radius:999px; }
+.zoneGrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+.zoneCard {
+  border-radius:24px; padding:16px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
+}
+.zoneCard h4 { margin:0 0 10px; font-size:18px; }
+.finalGrid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px; }
+.finalItem { border:1px solid var(--border); border-radius:24px; padding:18px; background:rgba(255,255,255,.03); }
+.adminWrap { display:grid; gap:18px; grid-template-columns:1fr .95fr; }
+.adminCard { background:#fff; color:#222; border-radius:28px; padding:24px; box-shadow:0 18px 50px rgba(0,0,0,.08); }
+.adminHero { background:var(--admin-bg); color:#222; border-radius:30px; padding:24px; }
+.adminHero h2 { margin:8px 0 0; font-size:40px; color:var(--admin-blue); }
+.adminMini { background:#fff; border-radius:22px; padding:16px; }
+.adminMini .label { font-size:14px; color:#667085; }
+.adminMini .value { font-size:26px; font-weight:900; margin-top:8px; }
+.admin-list { display:grid; gap:12px; }
+.admin-row { border:1px solid #e5e7eb; border-radius:18px; padding:14px; }
+.modalBg {
+  position:fixed; inset:0; background:rgba(0,0,0,.72); display:grid; place-items:center; z-index:100; backdrop-filter: blur(7px);
+}
+.modal {
+  width:min(92vw, 430px); background:#111; border:1px solid var(--border); border-radius:28px; padding:24px;
+}
+@media (max-width:1100px) {
+  .grid-2,.adminWrap,.zoneGrid,.finalGrid { grid-template-columns:1fr; }
+  .test-grid { grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width:760px) {
+  .stats,.score-grid,.test-grid { grid-template-columns:1fr; }
+  .wrap { padding:12px; }
+  .card,.adminCard,.adminHero { padding:18px; }
+  .topbar { padding:12px 14px; }
+  .psych-title { font-size:30px; }
+  .result-big { font-size:70px; }
+  .question-title { font-size:23px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <small>Sales Pro</small>
+      <h1 id="brandLogo">Natijalar paneli</h1>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-ghost" onclick="go('main')">Asosiy sahifa</button>
+    </div>
+  </header>
+
+  <section id="landing" class="screen">
+    <div class="grid grid-2" style="margin-top:18px;">
+      <div class="card hero">
+        <div class="tag">Sales Pro Assessment</div>
+        <h2>Sotuv hayotingizdagi o‘rnini vaqtida anglaganingizda, bugun ancha kuchliroq sotayotgan bo‘lardingiz.</h2>
+        <p>Bu platforma sizni qaysi bosqichda kuchli, qaysi bosqichda sust ekaningizni aniq ko‘rsatadi. Har bir bosqich ochilish bilan emas, natija bilan olinadi.</p>
+        <div class="stats">
+          <div class="mini"><div class="label">Ketma-ketlik</div><div class="value">7 ta test</div></div>
+          <div class="mini"><div class="label">Sales qoidasi</div><div class="value">70%</div></div>
+          <div class="mini"><div class="label">Qayta urinish</div><div class="value">3 marta</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0; font-size:30px;">Boshlash</h3>
+        <div style="margin-top:16px;">
+          <label>Ismingiz</label>
+          <input id="nameInput" placeholder="Murodjon" />
+        </div>
+        <div style="margin-top:14px;">
+          <label>Telefon raqam</label>
+          <input id="phoneInput" placeholder="701040401" />
+        </div>
+        <button class="btn-main" style="width:100%; margin-top:16px;" onclick="registerUser()">Platformaga kirish</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="main" class="screen hidden" style="margin-top:18px;">
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="small muted" style="letter-spacing:.25em; text-transform:uppercase;">Natijalar</div>
+        <div id="welcomeText" style="font-size:48px; font-weight:900; line-height:1.05; margin-top:10px;">Natijangiz bosqichma-bosqich ochiladi.</div>
+        <p class="muted" style="line-height:1.8;">Har bir testdan keyin xulosa chiqadi. Oxirida umumiy statistika va mutaxassisga bog‘lanish tugmasi paydo bo‘ladi.</p>
+        <div class="stats">
+          <div class="mini"><div class="label">Topshirilgan test</div><div class="value" id="completedCount">0</div></div>
+          <div class="mini"><div class="label">Oxirgi natija</div><div class="value" id="lastPercent">0%</div></div>
+          <div class="mini"><div class="label">Umumiy holat</div><div class="value" id="overallState" style="font-size:22px;">Boshlanish</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:24px; font-weight:900;">Natijalar tarixi</div>
+        <div id="historyBox" class="history" style="margin-top:14px;"></div>
+      </div>
+    </div>
+    <div id="testsBox" class="test-grid"></div>
+  </section>
+
+  <section id="test" class="screen hidden" style="margin-top:18px;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <div class="small muted" style="letter-spacing:.25em; text-transform:uppercase;">Test jarayoni</div>
+          <div id="testTitle" style="font-size:32px; font-weight:900; margin-top:8px;"></div>
+        </div>
+        <div class="btn-ghost" id="counterBadge" style="cursor:default;"></div>
+      </div>
+      <div class="progress" style="margin-top:18px;"><span id="testProgress" style="width:0%;"></span></div>
+      <div id="salesRuleLine" class="noteLine hidden">Bu testdan o‘tish uchun kamida 70% natija kerak. 70% dan past bo‘lsa keyingi bosqich ochilmaydi.</div>
+      <div class="question-title" id="questionText"></div>
+      <div id="iqBox" class="iqImg hidden"></div>
+      <div id="optionsBox" class="options"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
+        <button class="btn-ghost" onclick="prevQuestion()">Orqaga</button>
+        <button id="nextBtn" class="btn-main" onclick="nextQuestion()">Keyingi savol</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="screen hidden" style="margin-top:18px;">
+    <div id="normalResult" class="card">
+      <div class="small muted" style="letter-spacing:.25em; text-transform:uppercase;">Natija</div>
+      <div id="resultTitle" style="font-size:42px; font-weight:900; margin-top:10px;"></div>
+      <div style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; margin-top:18px;">
+        <div id="resultPercent" class="result-big">0%</div>
+        <div id="resultStatus" class="pill ok">O‘tdingiz</div>
+      </div>
+      <div class="score-grid">
+        <div class="mini"><div class="label">Natija</div><div id="resultScore" class="value">0/0</div></div>
+        <div class="mini"><div class="label">Qolgan urinish</div><div id="resultAttempts" class="value">0</div></div>
+        <div class="mini"><div class="label">Keyingi test</div><div id="resultNext" class="value" style="font-size:22px;">Ochildi</div></div>
+      </div>
+      <div class="mini" style="margin-top:14px;">
+        <div class="label">Xulosa</div>
+        <div id="resultConclusion" style="margin-top:8px; font-size:18px; font-weight:800;"></div>
+        <div id="resultDesc" class="muted" style="margin-top:8px; line-height:1.8;"></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn-main" id="nextAfterResultBtn" onclick="afterResultAction()">Davom etish</button>
+        <button class="btn-ghost" onclick="go('main')">Asosiy sahifaga qaytish</button>
+      </div>
+    </div>
+
+    <div id="psychResult" class="psych-panel hidden">
+      <div class="small" style="letter-spacing:.25em; text-transform:uppercase; color:#68c88b;">Test natijalari</div>
+      <div class="psych-title">Sizning psixologik nuqtangiz</div>
+      <div class="psych-sub">10 ta zona bo‘yicha kuchli va rivojlanish talab qiladigan joylar</div>
+      <div style="display:grid; grid-template-columns:1fr; gap:14px; margin-top:18px;">
+        <div class="mini" style="background:rgba(0,0,0,.25); border-color:rgba(81,255,141,.08);">
+          <div class="label">Umumiy ball</div>
+          <div id="psychOverall" class="value" style="color:var(--primary);">0</div>
+        </div>
+      </div>
+      <div id="psychCats" class="catList"></div>
+      <div class="zoneGrid">
+        <div class="zoneCard">
+          <h4 style="color:#ffcc7a;">⚠️ Zaif zonalar</h4>
+          <div id="weakZones" class="muted"></div>
+        </div>
+        <div class="zoneCard">
+          <h4 style="color:#87ff9d;">💪 Kuchli zonalar</h4>
+          <div id="strongZones" class="muted"></div>
+        </div>
+      </div>
+      <div class="mini" style="margin-top:16px; background:rgba(255,255,255,.03);">
+        <div class="label">Xulosa</div>
+        <div id="psychConclusionTitle" style="font-size:24px; font-weight:900; margin-top:8px;"></div>
+        <div id="psychConclusionText" class="muted" style="margin-top:8px; line-height:1.8;"></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn-main" onclick="afterPsychResult()">Davom etish</button>
+        <button class="btn-ghost" onclick="go('main')">Asosiy sahifaga qaytish</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="final" class="screen hidden" style="margin-top:18px;">
+    <div class="card">
+      <div class="small muted" style="letter-spacing:.25em; text-transform:uppercase;">Umumiy xulosa</div>
+      <div style="font-size:44px; font-weight:900; margin-top:10px;">Sales Pro yakuniy statistika</div>
+      <p class="muted" style="line-height:1.8;">Siz barcha bosqichlarni tugatdingiz. Quyida kuchli tomonlaringiz, rivojlantirish kerak bo‘lgan joylaringiz va umumiy tavsiyalar ko‘rsatilgan.</p>
+      <div class="finalGrid">
+        <div class="finalItem"><div class="label">Tugallangan testlar</div><div id="finalCompleted" class="value" style="font-size:34px; font-weight:900; margin-top:8px;">0</div></div>
+        <div class="finalItem"><div class="label">O‘rtacha natija</div><div id="finalAverage" class="value" style="font-size:34px; font-weight:900; margin-top:8px;">0%</div></div>
+        <div class="finalItem"><div class="label">Eng kuchli bosqich</div><div id="bestStage" style="font-size:24px; font-weight:900; margin-top:8px;"></div></div>
+        <div class="finalItem"><div class="label">Eng sust bosqich</div><div id="weakStage" style="font-size:24px; font-weight:900; margin-top:8px;"></div></div>
+      </div>
+      <div class="mini" style="margin-top:16px;">
+        <div class="label">Yakuniy xulosa</div>
+        <div id="finalConclusion" style="margin-top:8px; font-size:22px; font-weight:900;"></div>
+        <div id="finalText" class="muted" style="margin-top:8px; line-height:1.8;"></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <a class="btn btn-main" href="https://t.me/m_fayzullayev01" target="_blank" rel="noreferrer">Telegram orqali bog‘lanish</a>
+        <button class="btn-ghost" onclick="go('main')">Asosiy sahifaga qaytish</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" class="screen hidden" style="margin-top:18px;">
+    <div class="grid grid-2">
+      <div class="adminHero">
+        <div class="small" style="letter-spacing:.25em; text-transform:uppercase; color:#667085;">Support / Admin</div>
+        <h2>Control Center</h2>
+        <div class="stats">
+          <div class="adminMini"><div class="label">Foydalanuvchi</div><div id="adminUserName" class="value">—</div></div>
+          <div class="adminMini"><div class="label">Natijalar soni</div><div id="adminResultCount" class="value">0</div></div>
+          <div class="adminMini"><div class="label">Promo kodlar</div><div id="adminPromoCount" class="value">0</div></div>
+        </div>
+      </div>
+      <div class="adminCard">
+        <div style="font-size:24px; font-weight:900;">Export</div>
+        <div style="display:grid; gap:10px; margin-top:14px;">
+          <button style="background:var(--admin-blue); color:#fff;" onclick="exportCsv()">Excel / CSV export</button>
+          <button class="btn-ghost" style="color:#222; border:1px solid #e5e7eb; background:#fff;" onclick="printPdf()">PDF export</button>
+        </div>
+      </div>
+    </div>
+    <div class="adminWrap" style="margin-top:18px;">
+      <div class="adminCard">
+        <div style="font-size:24px; font-weight:900; color:var(--admin-blue); margin-bottom:14px;">Test boshqaruvi</div>
+        <div id="adminTestsBox" class="admin-list"></div>
+      </div>
+      <div style="display:grid; gap:16px;">
+        <div class="adminCard">
+          <div style="font-size:24px; font-weight:900; color:var(--admin-blue);">Savol qo‘shish / o‘chirish</div>
+          <select id="adminTestSelect" style="margin-top:14px; color:#222; background:#fff; border:1px solid #e5e7eb;"></select>
+          <textarea id="newQuestionInput" placeholder="Yangi savol matni..." style="margin-top:12px; color:#222; background:#fff; border:1px solid #e5e7eb;"></textarea>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button style="background:var(--admin-blue); color:#fff;" onclick="addQuestionPlaceholder()">Savol qo‘shish</button>
+            <button class="btn-ghost" style="color:#222; border:1px solid #e5e7eb; background:#fff;" onclick="removeQuestionPlaceholder()">Savol o‘chirish</button>
+          </div>
+        </div>
+        <div class="adminCard">
+          <div style="font-size:24px; font-weight:900; color:var(--admin-blue);">Promo code</div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <input id="promoInput" placeholder="SALESPRO2026" style="color:#222; background:#fff; border:1px solid #e5e7eb;" />
+            <button style="background:var(--admin-blue); color:#fff;" onclick="addPromoCode()">Qo‘shish</button>
+          </div>
+          <div id="promoList" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="adminModalBg" class="modalBg hidden">
+  <div class="modal">
+    <div class="small muted" style="letter-spacing:.24em; text-transform:uppercase;">Hidden Admin Access</div>
+    <div style="font-size:28px; font-weight:900; margin-top:10px;">Parol bilan kirish</div>
+    <div style="margin-top:14px;">
+      <label>Admin paroli</label>
+      <input id="adminPasswordInput" type="password" placeholder="••••••••" />
+    </div>
+    <div id="adminError" class="small" style="color:#ff9b9b; margin-top:10px;"></div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="btn-main" onclick="checkAdminPassword()">Kirish</button>
+      <button class="btn-ghost" onclick="closeAdminModal()">Bekor qilish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========= CONFIG ========= */
+const STORAGE_KEY = "sales-pro-v4";
+
+/*
+  MUHIM:
+  Frontend ichida admin parol saqlash xavfsiz emas.
+  Shu sabab frontend-only variantda admin panel demo rejimda qoladi.
+  Real admin uchun backend shart.
+*/
+const FRONTEND_ADMIN_ENABLED = true;
+const ADMIN_PASSWORD = "salespro_admin_2026";
+
+/*
+  Eski tests massivini shu yerga ko'chir.
+  Format:
+  const TESTS = [ ... ];
+*/
+const TESTS = [{"id": "psych", "type": "psych", "title": "Psixologik test", "subtitle": "Ichki holat va mindset analizi", "passThreshold": 0, "questions": [{"id": "psych-1", "category": "money", "text": "Hozir oyda qancha daromad qilasiz?", "options": [{"id": "a", "text": "500 000 so'mdan kam"}, {"id": "b", "text": "500 000 — 1 mln so'm"}, {"id": "c", "text": "1 — 2 mln so'm"}, {"id": "d", "text": "2 — 5 mln so'm"}, {"id": "e", "text": "5 mln so'm +"}], "scale": true}, {"id": "psych-2", "category": "money", "text": "So'nggi 12 oy ichida daromadingiz qanday o'zgardi?", "options": [{"id": "a", "text": "Tushdi yoki beqaror"}, {"id": "b", "text": "O'z joyida turdi"}, {"id": "c", "text": "Biroz o'sdi"}, {"id": "d", "text": "Sezilarli o'sdi"}, {"id": "e", "text": "Juda ko'p o'sdi"}], "scale": true}, {"id": "psych-3", "category": "self", "text": "O'zingizni ishonchli inson deb hisoblaysizmi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Ko'proq yo'q"}, {"id": "c", "text": "Ba'zan"}, {"id": "d", "text": "Ko'p hollarda ha"}, {"id": "e", "text": "Bu mening asosiy holatim"}], "scale": true}, {"id": "psych-4", "category": "self", "text": "Yuqori daromadga loyiqman deb hisoblaysizmi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Ishonchsizman"}, {"id": "c", "text": "Aqlim tushunadi, his boshqacha"}, {"id": "d", "text": "Ha, adolatli deb bilaman"}, {"id": "e", "text": "Shubhasiz"}], "scale": true}, {"id": "psych-5", "category": "skill", "text": "O'zingizni kuchli mutaxassis deb hisoblaysizmi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Ko'proq yo'q"}, {"id": "c", "text": "O'rtacha"}, {"id": "d", "text": "Yaxshi mutaxassisman"}, {"id": "e", "text": "Eng yaxshilardan biriman"}], "scale": true}, {"id": "psych-6", "category": "skill", "text": "Aniq nichangiz bormi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Fikrlar bor"}, {"id": "c", "text": "Ha, endi kirib boryapman"}, {"id": "d", "text": "Ha, 1–3 yil ishlayapman"}, {"id": "e", "text": "Ha, chuqur 3+ yil"}], "scale": true}, {"id": "psych-7", "category": "roots", "text": "Qanday oilada o'sgansiz?", "options": [{"id": "a", "text": "Moliyaviy qiyinchilik kuchli bo'lgan"}, {"id": "b", "text": "O'rtacha, lekin noaniq"}, {"id": "c", "text": "To'liq, lekin pul muammo bo'lgan"}, {"id": "d", "text": "O'rtacha farovonlik"}, {"id": "e", "text": "Qulay farovonlik"}], "scale": true}, {"id": "psych-8", "category": "roots", "text": "Bolalikdan pulga oid asosiy dars qanday bo'lgan?", "options": [{"id": "a", "text": "Pul — xavf"}, {"id": "b", "text": "Faqat og'ir mehnat bilan olinadi"}, {"id": "c", "text": "Har doim cheklangan"}, {"id": "d", "text": "Asbob, boshqarish kerak"}, {"id": "e", "text": "Erkinlik va imkoniyat"}], "scale": true}, {"id": "psych-9", "category": "wins", "text": "Katta maqsadga erishish tajribasi bo'ldimi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Kichik g'alabalar"}, {"id": "c", "text": "1–2 ta yutuq"}, {"id": "d", "text": "Bir nechta natija"}, {"id": "e", "text": "Bu mening odatim"}], "scale": true}, {"id": "psych-10", "category": "wins", "text": "Noldan yuqori darajagacha biror narsani o'rgandingizmi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Urinib ko'rdim, yetib bormadim"}, {"id": "c", "text": "Ha, bir marta"}, {"id": "d", "text": "Ha, bir necha bor"}, {"id": "e", "text": "Bu mening odatim"}], "scale": true}, {"id": "psych-11", "category": "energy", "text": "Uyg'onganingizda o'zingizni qanday his qilasiz?", "options": [{"id": "a", "text": "Holsiz"}, {"id": "b", "text": "Qiyin, issinib olish kerak"}, {"id": "c", "text": "Har xil"}, {"id": "d", "text": "Yaxshi"}, {"id": "e", "text": "A'lo"}], "scale": true}, {"id": "psych-12", "category": "energy", "text": "Kun davomida energiya darajasi qanday?", "options": [{"id": "a", "text": "Doimo charchagan"}, {"id": "b", "text": "Asosiy narsalarga yetadi"}, {"id": "c", "text": "O'rtacha"}, {"id": "d", "text": "Yaxshi"}, {"id": "e", "text": "A'lo"}], "scale": true}, {"id": "psych-13", "category": "motivation", "text": "Nima uchun katta daromad kerak?", "options": [{"id": "a", "text": "Shunchaki ko'p xohlayman"}, {"id": "b", "text": "Noaniq"}, {"id": "c", "text": "Sabablar bor, lekin shakllanmagan"}, {"id": "d", "text": "Aniq bilaman"}, {"id": "e", "text": "Katta missiyaning bir qismi"}], "scale": true}, {"id": "psych-14", "category": "motivation", "text": "12 oyga moliyaviy maqsadlaringiz bormi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Bor, yozmaganman"}, {"id": "c", "text": "Yozilgan, lekin rejasiz"}, {"id": "d", "text": "Yozilgan va reja bor"}, {"id": "e", "text": "Yozilgan va bajaryapman"}], "scale": true}, {"id": "psych-15", "category": "environment", "text": "Yaqin muhitning o'rtacha daromadi qanday?", "options": [{"id": "a", "text": "Juda past"}, {"id": "b", "text": "Past"}, {"id": "c", "text": "O'rtacha"}, {"id": "d", "text": "Yaxshi"}, {"id": "e", "text": "Yuqori"}], "scale": true}, {"id": "psych-16", "category": "environment", "text": "Ambitsiyalaringizni qo'llab-quvvatlashadimi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Ko'proq yo'q"}, {"id": "c", "text": "Neytral"}, {"id": "d", "text": "Ha, qo'llaydi"}, {"id": "e", "text": "Ha, ilhomlantiradi"}], "scale": true}, {"id": "psych-17", "category": "habits", "text": "Haftaga maqsad qo'yib, oldindan rejalashtirasizmi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Ba'zan o'ylayman"}, {"id": "c", "text": "Maqsad qo'yaman, lekin sistemasiz"}, {"id": "d", "text": "Rejaliman"}, {"id": "e", "text": "Aniq haftalik rejalashtirish"}], "scale": true}, {"id": "psych-18", "category": "habits", "text": "Daromad o'sishiga kundalik harakatlar qilasizmi?", "options": [{"id": "a", "text": "Yo'q"}, {"id": "b", "text": "Ba'zan"}, {"id": "c", "text": "Haftada bir necha marta"}, {"id": "d", "text": "Deyarli har kuni"}, {"id": "e", "text": "Har kuni — sistemali"}], "scale": true}, {"id": "psych-19", "category": "fear", "text": "Xato qilish yoki pul yo'qotish qo'rquvi qanchalik kuchli?", "options": [{"id": "a", "text": "Juda kuchli"}, {"id": "b", "text": "Kuchli"}, {"id": "c", "text": "O'rtacha"}, {"id": "d", "text": "Zaif"}, {"id": "e", "text": "To'xtatmaydi"}], "scale": true}, {"id": "psych-20", "category": "fear", "text": "Qo'rquv sababli muhim harakatlarni kechiktirasizmi?", "options": [{"id": "a", "text": "Doimo"}, {"id": "b", "text": "Ko'p hollarda"}, {"id": "c", "text": "Ba'zan"}, {"id": "d", "text": "Kamdan-kam"}, {"id": "e", "text": "Yo'q — tez harakat qilaman"}], "scale": true}]}, {"id": "iq", "type": "iq", "title": "IQ test", "subtitle": "Rasmli mantiq va pattern testi", "passThreshold": 0, "questions": [{"id": "iq-1", "text": "1-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-1.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-2", "text": "2-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-2.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-3", "text": "3-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-3.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-4", "text": "4-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-4.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-5", "text": "5-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-5.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-6", "text": "6-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-6.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-7", "text": "7-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-7.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-8", "text": "8-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-8.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-9", "text": "9-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-9.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-10", "text": "10-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-10.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-11", "text": "11-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-11.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-12", "text": "12-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-12.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-13", "text": "13-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-13.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-14", "text": "14-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-14.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}, {"id": "iq-15", "text": "15-savol. ? o‘rniga pastdan mos javobni tanlang.", "image": "images/iq/iq-15.jpg", "options": [{"id": "a", "text": "1-variant"}, {"id": "b", "text": "2-variant"}, {"id": "c", "text": "3-variant"}, {"id": "d", "text": "4-variant"}, {"id": "e", "text": "5-variant"}, {"id": "f", "text": "6-variant"}], "manual": true}]}, {"id": "greeting", "type": "sales", "title": "Salomlashish va sotuv psixologiyasi", "subtitle": "Birinchi taassurot va muloqotga kirish", "passThreshold": 70, "questions": [{"id": "g-1", "text": "Sotuv jarayonida aslida nimani sotamiz?", "options": [{"id": "a", "text": "Xizmat"}, {"id": "b", "text": "Qimmatbaho buyumlar"}, {"id": "c", "text": "Mahsulot"}, {"id": "d", "text": "Fikr"}], "correctOptionId": "d"}, {"id": "g-2", "text": "Sotuvchi mahsulotni avvalo kimga sotishi kerak?", "options": [{"id": "a", "text": "Mijozga"}, {"id": "b", "text": "Do'stlariga"}, {"id": "c", "text": "O'ziga"}, {"id": "d", "text": "Rahbariga"}], "correctOptionId": "c"}, {"id": "g-3", "text": "Sotuvda qaror ko'proq nimaga asoslanadi?", "options": [{"id": "a", "text": "Narxga"}, {"id": "b", "text": "Hissiyotlarga"}, {"id": "c", "text": "Mantiqqa"}, {"id": "d", "text": "Tavsiyaga"}], "correctOptionId": "b"}, {"id": "g-4", "text": "Mijoz bilan aloqa o'rnatishda eng muhim ko'nikma qaysi?", "options": [{"id": "a", "text": "Samimiylik va rostgo'ylik"}, {"id": "b", "text": "Yolg'onchilik"}, {"id": "c", "text": "Faqat ko'p gapirish"}, {"id": "d", "text": "Faqat narx aytish"}], "correctOptionId": "a"}, {"id": "g-5", "text": "Suhbatni odatda kim boshqaradi?", "options": [{"id": "a", "text": "Ko'p gapirgan odam"}, {"id": "b", "text": "Ko'p savol bergan odam"}, {"id": "c", "text": "Narxni tushirgan odam"}, {"id": "d", "text": "Jim turgan odam"}], "correctOptionId": "b"}, {"id": "g-6", "text": "Sotuvchi uchun eng muhim narsa nima?", "options": [{"id": "a", "text": "Reklama"}, {"id": "b", "text": "Mahsulot narxi"}, {"id": "c", "text": "Fikrlash"}, {"id": "d", "text": "Tashqi ko'rinish"}], "correctOptionId": "c"}, {"id": "g-7", "text": "Bilishning 4 bosqichi qaysi javobda to'g'ri berilgan?", "options": [{"id": "a", "text": "Bilmaslikni bilish → Bilishni bilish → Bilmasdan bilish → Bilmaslikni bilmaslik"}, {"id": "b", "text": "Bilmasdan bilish → Bilishni bilish → Bilmaslikni bilmaslik → Bilmaslikni bilish"}, {"id": "c", "text": "Bilmaslikni bilmaslik → Bilmaslikni bilish → Bilishni bilish → Bilmasdan bilish"}, {"id": "d", "text": "Bilishni bilish → Bilmaslikni bilish → Bilmasdan bilish → Bilmaslikni bilmaslik"}], "correctOptionId": "c"}, {"id": "g-8", "text": "Sotuv aylanasining to'g'ri ketma-ketligi qaysi?", "options": [{"id": "a", "text": "Salomlashish → Yopish → Taqdimot → E'tiroz → Ehtiyoj → Qayta bog'lanish"}, {"id": "b", "text": "Salomlashish → Ehtiyojni aniqlash → Taqdimot → E'tirozlarni yechish → Sotuvni yopish → Qayta bog'lanish"}, {"id": "c", "text": "Ehtiyoj → Taqdimot → Salomlashish → Yopish → E'tiroz → Qayta bog'lanish"}, {"id": "d", "text": "Taqdimot → Salomlashish → Ehtiyoj → E'tiroz → Yopish → Qayta bog'lanish"}], "correctOptionId": "b"}, {"id": "g-9", "text": "Salomlashish bosqichida qaysi ishni qilmagan yaxshi?", "options": [{"id": "a", "text": "Jilmayish"}, {"id": "b", "text": "Mijozni qulay his qildirish"}, {"id": "c", "text": "Darrov mahsulotni maqtash"}, {"id": "d", "text": "Ishonchli turish"}], "correctOptionId": "c"}, {"id": "g-10", "text": "Sotuv aylanasi nechta asosiy bosqichdan iborat?", "options": [{"id": "a", "text": "4"}, {"id": "b", "text": "5"}, {"id": "c", "text": "6"}, {"id": "d", "text": "7"}], "correctOptionId": "c"}, {"id": "g-11", "text": "Sotuv aylanasida taqdimot qaysi o'rinda turadi?", "options": [{"id": "a", "text": "Birinchi"}, {"id": "b", "text": "Ikkinchi"}, {"id": "c", "text": "Uchinchi"}, {"id": "d", "text": "To'rtinchi"}], "correctOptionId": "c"}, {"id": "g-12", "text": "E'tirozlar sotuvning qaysi bosqichida uchrashi mumkin?", "options": [{"id": "a", "text": "Faqat taqdimotda"}, {"id": "b", "text": "Faqat yopishda"}, {"id": "c", "text": "Istalgan bosqichda"}, {"id": "d", "text": "Faqat boshida"}], "correctOptionId": "c"}, {"id": "g-13", "text": "Rosser Rivz kim?", "options": [{"id": "a", "text": "Mashhur sotuvchi"}, {"id": "b", "text": "USP texnikasi asoschisi"}, {"id": "c", "text": "Narx siyosati mutaxassisi"}, {"id": "d", "text": "Savdo treneri"}], "correctOptionId": "b"}, {"id": "g-14", "text": "IQ nima?", "options": [{"id": "a", "text": "Emotsional intellekt"}, {"id": "b", "text": "Aqliy qobiliyatlar ko'rsatkichi"}, {"id": "c", "text": "Savdo texnikasi"}, {"id": "d", "text": "Ijtimoiy mavqe"}], "correctOptionId": "b"}, {"id": "g-15", "text": "EQ nima?", "options": [{"id": "a", "text": "Emotsional intellekt"}, {"id": "b", "text": "Texnik ko'rsatkich"}, {"id": "c", "text": "Mahsulot qiymati"}, {"id": "d", "text": "Savdo qobiliyati"}], "correctOptionId": "a"}, {"id": "g-16", "text": "SQ nima?", "options": [{"id": "a", "text": "Savdo qobiliyati"}, {"id": "b", "text": "Mahsulot sifati"}, {"id": "c", "text": "Ijtimoiy intellekt"}, {"id": "d", "text": "Narx ko'rsatkichi"}], "correctOptionId": "c"}, {"id": "g-17", "text": "Muloqot nima?", "options": [{"id": "a", "text": "Ochiqlik yaratish usuli"}, {"id": "b", "text": "Munosabatning bir qismi"}, {"id": "c", "text": "Odamlar o'rtasida axborot almashinuvi"}, {"id": "d", "text": "To'siqlarni bartaraf etish"}], "correctOptionId": "c"}, {"id": "g-18", "text": "Ma'lumot qabul qilishning asosiy kanallari qaysilar?", "options": [{"id": "a", "text": "Telefon va email"}, {"id": "b", "text": "So'z, ohang, tana tili"}, {"id": "c", "text": "Ovoz va tana tili"}, {"id": "d", "text": "Og'zaki va yozma nutq"}], "correctOptionId": "b"}, {"id": "g-19", "text": "Kongruentlik nima?", "options": [{"id": "a", "text": "Halollik"}, {"id": "b", "text": "Og'zaki va tana tili uyg'unligi"}, {"id": "c", "text": "Tez gapirish"}, {"id": "d", "text": "Qattiq intizom"}], "correctOptionId": "b"}, {"id": "g-20", "text": "Savdo jarayonida tana tili taxminan qanchalik ta'sir qiladi?", "options": [{"id": "a", "text": "7%"}, {"id": "b", "text": "38%"}, {"id": "c", "text": "55%"}, {"id": "d", "text": "93%"}], "correctOptionId": "c"}]}, {"id": "need", "type": "sales", "title": "Ehtiyojni aniqlash", "subtitle": "To'g'ri savol, to'g'ri ehtiyoj", "passThreshold": 70, "questions": [{"id": "n-1", "text": "Ehtiyojni bilish nima uchun muhim?", "options": [{"id": "a", "text": "Narxni tushirish uchun"}, {"id": "b", "text": "To'g'ri mahsulotni tanlash uchun"}, {"id": "c", "text": "Raqobatchini yo'q qilish uchun"}, {"id": "d", "text": "Ko'proq gapirish uchun"}], "correctOptionId": "b"}, {"id": "n-2", "text": "Mijoz ehtiyojini o'rganishning asosiy maqsadi nima?", "options": [{"id": "a", "text": "Narxni oshirish"}, {"id": "b", "text": "Muammoni aniqlab, mos mahsulot taklif qilish"}, {"id": "c", "text": "Savdoni tez tugatish"}, {"id": "d", "text": "Reklama qilish"}], "correctOptionId": "b"}, {"id": "n-3", "text": "Ochiq savollar nima uchun muhim?", "options": [{"id": "a", "text": "Mijozni majburlash uchun"}, {"id": "b", "text": "Ehtiyojni aniqlash uchun"}, {"id": "c", "text": "Narxni oshirish uchun"}, {"id": "d", "text": "Suhbatni tez tugatish uchun"}], "correctOptionId": "b"}, {"id": "n-4", "text": "Muqobil savollar qanday ishlaydi?", "options": [{"id": "a", "text": "Mijozga bir nechta variant taklif qiladi"}, {"id": "b", "text": "Mijozni chalkashtiradi"}, {"id": "c", "text": "Narxni pasaytiradi"}, {"id": "d", "text": "Savdodan qaytaradi"}], "correctOptionId": "a"}, {"id": "n-5", "text": "Qattiq savollar berishning asosiy maqsadi nima?", "options": [{"id": "a", "text": "Narxni oshirish"}, {"id": "b", "text": "Mijozni majburlash"}, {"id": "c", "text": "Mijoz ehtiyojlarini aniq tushunish"}, {"id": "d", "text": "Savdoni tez yopish"}], "correctOptionId": "c"}, {"id": "n-6", "text": "Savollarga javob ololmasangiz nima qilasiz?", "options": [{"id": "a", "text": "Bosim o'tkazaman"}, {"id": "b", "text": "Savolni boshqacha beraman"}, {"id": "c", "text": "Suhbatni tugataman"}, {"id": "d", "text": "Javob berishi shart deyman"}], "correctOptionId": "b"}, {"id": "n-7", "text": "SPIN texnikasining S bosqichi nimani anglatadi?", "options": [{"id": "a", "text": "Muammo"}, {"id": "b", "text": "Vaziyat"}, {"id": "c", "text": "Natija"}, {"id": "d", "text": "Taklif"}], "correctOptionId": "b"}, {"id": "n-8", "text": "SPIN texnikasining P bosqichi nimani anglatadi?", "options": [{"id": "a", "text": "Mahsulot"}, {"id": "b", "text": "Narx"}, {"id": "c", "text": "Muammo"}, {"id": "d", "text": "Taqdimot"}], "correctOptionId": "c"}, {"id": "n-9", "text": "SPIN texnikasining I bosqichi nimani anglatadi?", "options": [{"id": "a", "text": "Oqibat"}, {"id": "b", "text": "Vaziyat"}, {"id": "c", "text": "Foyda"}, {"id": "d", "text": "Yechim"}], "correctOptionId": "a"}, {"id": "n-10", "text": "SPIN texnikasining N bosqichi nimani anglatadi?", "options": [{"id": "a", "text": "Natija"}, {"id": "b", "text": "Taklif"}, {"id": "c", "text": "Mahsulot"}, {"id": "d", "text": "Yechim/Foyda"}], "correctOptionId": "d"}, {"id": "n-11", "text": "Mijoz ishonmayotgan bo'lsa, qaysi savol kuchliroq?", "options": [{"id": "a", "text": "Narxdan mamnunmisiz?"}, {"id": "b", "text": "Nima sizni ko'proq ikkilantirib turibdi?"}, {"id": "c", "text": "Nega olmaysiz?"}, {"id": "d", "text": "Men to'g'ri aytyapmanmi?"}], "correctOptionId": "b"}, {"id": "n-12", "text": "Suhbatni boshqarish uchun nima muhim?", "options": [{"id": "a", "text": "Ko'p gapirish"}, {"id": "b", "text": "Ko'p savol berish"}, {"id": "c", "text": "Narxni aytish"}, {"id": "d", "text": "Foydani maqtash"}], "correctOptionId": "b"}, {"id": "n-13", "text": "Mijoz ehtiyojini ochishda qaysi savol kuchliroq?", "options": [{"id": "a", "text": "Sizga aynan qaysi natija kerak?"}, {"id": "b", "text": "Narx qanchaga bo'lsin?"}, {"id": "c", "text": "Oldin kimdan oldingiz?"}, {"id": "d", "text": "Qachon to'lov qilasiz?"}], "correctOptionId": "a"}, {"id": "n-14", "text": "Ehtiyojni aniqlashdan oldin sotuvchi nimani qurishi kerak?", "options": [{"id": "a", "text": "Bosim"}, {"id": "b", "text": "Ishonch va aloqa"}, {"id": "c", "text": "Narx"}, {"id": "d", "text": "Chegirma"}], "correctOptionId": "b"}, {"id": "n-15", "text": "Mijozga mahsulot tanlashda to'g'ri yondashuv qaysi?", "options": [{"id": "a", "text": "Bitta mahsulotni tiqishtirish"}, {"id": "b", "text": "Muammosiga mos variant ko'rsatish"}, {"id": "c", "text": "Eng qimmatini aytish"}, {"id": "d", "text": "Eng arzonini taklif qilish"}], "correctOptionId": "b"}, {"id": "n-16", "text": "Ehtiyojni aniqlashda yopiq savolning vazifasi nima?", "options": [{"id": "a", "text": "Mavzuni chuqurlashtirish"}, {"id": "b", "text": "Aniq tasdiq olish"}, {"id": "c", "text": "Mijozni chalg'itish"}, {"id": "d", "text": "Taqdimot qilish"}], "correctOptionId": "b"}, {"id": "n-17", "text": "Ochiq savolga misol qaysi?", "options": [{"id": "a", "text": "Sizga kerakmi?"}, {"id": "b", "text": "Sizga ertaga qulaymi yoki juma kuni?"}, {"id": "c", "text": "Siz uchun hozir eng katta muammo nima?"}, {"id": "d", "text": "Narx mosmi?"}], "correctOptionId": "c"}, {"id": "n-18", "text": "Muqobil savolga misol qaysi?", "options": [{"id": "a", "text": "Sizga kerakmi?"}, {"id": "b", "text": "Sizga ertaga qulaymi yoki juma kuni?"}, {"id": "c", "text": "Nega olmaysiz?"}, {"id": "d", "text": "Mahsulot yoqdimi?"}], "correctOptionId": "b"}, {"id": "n-19", "text": "Ehtiyojni aniqlashdagi eng katta xato nima?", "options": [{"id": "a", "text": "Mijozni tinglash"}, {"id": "b", "text": "Erta taqdimotga o'tish"}, {"id": "c", "text": "Qayd yozish"}, {"id": "d", "text": "Savol berish"}], "correctOptionId": "b"}, {"id": "n-20", "text": "Taqdimot qaysi bosqichdan keyin boshlanadi?", "options": [{"id": "a", "text": "Salomlashishdan keyin darhol"}, {"id": "b", "text": "Ehtiyojni aniqlashdan keyin"}, {"id": "c", "text": "Yopishdan keyin"}, {"id": "d", "text": "Qayta bog'lanishdan keyin"}], "correctOptionId": "b"}]}, {"id": "presentation", "type": "sales", "title": "Taqdimot qilish", "subtitle": "Mahsulotni ehtiyojga mos ko'rsatish", "passThreshold": 70, "questions": [{"id": "p-1", "text": "Mahsulotni muvaffaqiyatli taqdim etishning to'g'ri usuli qaysi?", "options": [{"id": "a", "text": "Narxni pasaytirish"}, {"id": "b", "text": "Qimmatligini ko'rsatish"}, {"id": "c", "text": "Kamchiliklarini yashirish"}, {"id": "d", "text": "Mijoz hayotini yaxshilashini ko'rsatish"}], "correctOptionId": "d"}, {"id": "p-2", "text": "Mahsulotni mijoz ehtiyojiga mos ko'rsatish uchun nima qilish kerak?", "options": [{"id": "a", "text": "Faqat narx haqida gapirish"}, {"id": "b", "text": "Texnik jihatlarini sanash"}, {"id": "c", "text": "Afzalliklarini ehtiyojga bog'lash"}, {"id": "d", "text": "Kamchilikni yashirish"}], "correctOptionId": "c"}, {"id": "p-3", "text": "Prezentatsiyada eng muhim narsa nima?", "options": [{"id": "a", "text": "Dizayn"}, {"id": "b", "text": "Narx"}, {"id": "c", "text": "Texnik ko'rsatkich"}, {"id": "d", "text": "Mahsulot hayotni qanday yaxshilashi"}], "correctOptionId": "d"}, {"id": "p-4", "text": "Manfaat va xususiyatning farqi nima?", "options": [{"id": "a", "text": "Ikkalasi bir narsa"}, {"id": "b", "text": "Xususiyat texnik tomon, manfaat mijozga foyda"}, {"id": "c", "text": "Manfaat narx, xususiyat dizayn"}, {"id": "d", "text": "Manfaat tashqi ko'rinish"}], "correctOptionId": "b"}, {"id": "p-5", "text": "Taqdimot qilish sotuv aylanasida qaysi bosqichdan keyin keladi?", "options": [{"id": "a", "text": "Qayta bog'lanishdan"}, {"id": "b", "text": "Salomlashishdan"}, {"id": "c", "text": "Ehtiyojni aniqlashdan"}, {"id": "d", "text": "Yopishdan"}], "correctOptionId": "c"}, {"id": "p-6", "text": "Taqdimotni nimadan boshlash kerak?", "options": [{"id": "a", "text": "Narxni aytishdan"}, {"id": "b", "text": "Texnik jihatlardan"}, {"id": "c", "text": "Afzalliklar ro'yxatidan"}, {"id": "d", "text": "Mijozga qiziq bo'lgan joyidan"}], "correctOptionId": "d"}, {"id": "p-7", "text": "Mahsulotni necha xil darajada sotish mumkin?", "options": [{"id": "a", "text": "2"}, {"id": "b", "text": "3"}, {"id": "c", "text": "4"}, {"id": "d", "text": "5"}], "correctOptionId": "b"}, {"id": "p-8", "text": "Mahsulotni birinchi darajada sotish nima?", "options": [{"id": "a", "text": "Afzallikni sotish"}, {"id": "b", "text": "Manfaatni sotish"}, {"id": "c", "text": "Xususiyatni tushuntirish"}, {"id": "d", "text": "Vizual ko'rinishni sotish"}], "correctOptionId": "c"}, {"id": "p-9", "text": "Mahsulotni ikkinchi darajada sotish nima?", "options": [{"id": "a", "text": "Manfaatni ko'rsatish"}, {"id": "b", "text": "Vizualni ko'rsatish"}, {"id": "c", "text": "Xususiyatni aytish"}, {"id": "d", "text": "Afzallikni sotish"}], "correctOptionId": "d"}, {"id": "p-10", "text": "Mahsulotni uchinchi darajada sotish nima?", "options": [{"id": "a", "text": "Xususiyat"}, {"id": "b", "text": "Afzallik"}, {"id": "c", "text": "Manfaat"}, {"id": "d", "text": "Dizayn"}], "correctOptionId": "c"}, {"id": "p-11", "text": "Xususiyat + manfaat texnikasiga qaysi misol mos?", "options": [{"id": "a", "text": "Tez yuradigan mashina — qimmat"}, {"id": "b", "text": "Katta mashina — ko'p joy egallaydi"}, {"id": "c", "text": "Tez qaynaydigan choynak — vaqtni tejaydi"}, {"id": "d", "text": "Tez mashina — o'zimizniki"}], "correctOptionId": "c"}, {"id": "p-12", "text": "“Gamburger” texnikasi nima?", "options": [{"id": "a", "text": "Manfaat + xususiyat + manfaatni tushuntirish"}, {"id": "b", "text": "Narxni oshirish"}, {"id": "c", "text": "Mahsulotni ehtiyojga moslash"}, {"id": "d", "text": "Reklama usuli"}], "correctOptionId": "a"}, {"id": "p-13", "text": "Ratsional sotuv nima?", "options": [{"id": "a", "text": "Hissiyotga asoslangan sotuv"}, {"id": "b", "text": "Texnik tavsif va real manfaatlar asosida sotish"}, {"id": "c", "text": "Narxni pasaytirib sotish"}, {"id": "d", "text": "Faqat reklama bilan sotish"}], "correctOptionId": "b"}, {"id": "p-14", "text": "Ratsional sotuvda nimaga e'tibor qaratiladi?", "options": [{"id": "a", "text": "Dizaynga"}, {"id": "b", "text": "Shaxsiy fikrlarga"}, {"id": "c", "text": "Hissiyotga"}, {"id": "d", "text": "Texnik va real manfaatlarga"}], "correctOptionId": "d"}, {"id": "p-15", "text": "Mahsulot afzalliklarini mijozga qanday yetkazish kerak?", "options": [{"id": "a", "text": "Raqobatchidan arzonligini aytib"}, {"id": "b", "text": "Texnik xatolarini yashirib"}, {"id": "c", "text": "Ehtiyojiga mos jihatlarni ko'rsatib"}, {"id": "d", "text": "Ko'p ma'lumot berib"}], "correctOptionId": "c"}, {"id": "p-16", "text": "Qaysi texnika manfaatlar va ehtiyojlarni birlashtirishga yordam beradi?", "options": [{"id": "a", "text": "Otziv"}, {"id": "b", "text": "FAB"}, {"id": "c", "text": "Kelajak rasmini chizish"}, {"id": "d", "text": "Qog'ozdagi chizmalar"}], "correctOptionId": "b"}, {"id": "p-17", "text": "Nega mijozga bir nechta tanlov berish kerak?", "options": [{"id": "a", "text": "Chalkashtirish uchun"}, {"id": "b", "text": "Narxni oshirish uchun"}, {"id": "c", "text": "O'zini qulay his qilishi uchun"}, {"id": "d", "text": "Vaqtni cho'zish uchun"}], "correctOptionId": "c"}, {"id": "p-18", "text": "Nega bitta qimmat va bitta arzon mahsulot taklif qilish kerak?", "options": [{"id": "a", "text": "Qimmatini majburlash uchun"}, {"id": "b", "text": "Mijoz o'rtacha variantni tanlashi uchun"}, {"id": "c", "text": "Narxni tushirish uchun"}, {"id": "d", "text": "Variantni ko'paytirish uchun"}], "correctOptionId": "b"}, {"id": "p-19", "text": "Mijozga mahsulotni taqdim qilishda qaysisidan boshlagan yaxshi?", "options": [{"id": "a", "text": "Arzon mahsulotdan"}, {"id": "b", "text": "O'rta mahsulotdan"}, {"id": "c", "text": "Texnik ko'rsatkichlardan"}, {"id": "d", "text": "Qimmat mahsulotdan"}], "correctOptionId": "d"}, {"id": "p-20", "text": "TCO nima?", "options": [{"id": "a", "text": "Technical Condition Outline"}, {"id": "b", "text": "Total Cost of Ownership"}, {"id": "c", "text": "Total Control of Order"}, {"id": "d", "text": "Time of Complete Offer"}], "correctOptionId": "b"}]}, {"id": "objections", "type": "sales", "title": "E'tirozlar bilan ishlash", "subtitle": "Shubhani imkoniyatga aylantirish", "passThreshold": 70, "questions": [{"id": "o-1", "text": "Sotuv jarayonida mijozning e'tirozlari bilan qanday ishlanadi?", "options": [{"id": "a", "text": "Inkor qilish"}, {"id": "b", "text": "Tinglash va savol berish"}, {"id": "c", "text": "Narxni tushirish"}, {"id": "d", "text": "E'tiborsiz qoldirish"}], "correctOptionId": "b"}, {"id": "o-2", "text": "E'tirozlar bilan ishlashning birinchi bosqichi nima?", "options": [{"id": "a", "text": "Qarshi chiqish"}, {"id": "b", "text": "Rad etish"}, {"id": "c", "text": "Tan olish / qabul qilish"}, {"id": "d", "text": "Bahslashish"}], "correctOptionId": "c"}, {"id": "o-3", "text": "Sotuvchi qachon mijozning e'tirozini tinglashi kerak?", "options": [{"id": "a", "text": "Faqat boshida"}, {"id": "b", "text": "Faqat oxirida"}, {"id": "c", "text": "Faqat o'rtada"}, {"id": "d", "text": "Istalgan bosqichda"}], "correctOptionId": "d"}, {"id": "o-4", "text": "E'tirozlarni hal qilishning oxirgi bosqichi nima?", "options": [{"id": "a", "text": "Bahslashish"}, {"id": "b", "text": "Rad etish"}, {"id": "c", "text": "Yechim topish"}, {"id": "d", "text": "Sukut saqlash"}], "correctOptionId": "c"}, {"id": "o-5", "text": "E'tirozlar bilan ishlash sotuv aylanasining qaysi bosqichida?", "options": [{"id": "a", "text": "2-bosqich"}, {"id": "b", "text": "3-bosqich"}, {"id": "c", "text": "4-bosqich"}, {"id": "d", "text": "5-bosqich"}], "correctOptionId": "c"}, {"id": "o-6", "text": "Mijoz “Qiziq emas” desa, birinchi qadam nima?", "options": [{"id": "a", "text": "Ko'proq gapirish"}, {"id": "b", "text": "Narxni tushirish"}, {"id": "c", "text": "Bahslashish"}, {"id": "d", "text": "E'tirozni tasdiqlash"}], "correctOptionId": "d"}, {"id": "o-7", "text": "“Qiziq emas” e'tiroziga eng yaxshi javob qaysi?", "options": [{"id": "a", "text": "Siz xato o'ylayapsiz"}, {"id": "b", "text": "Ha, sizga qiziq bo'lmasligi mumkin"}, {"id": "c", "text": "Bu sizga albatta qiziq"}, {"id": "d", "text": "Men tushuntiraman, kuting"}], "correctOptionId": "b"}, {"id": "o-8", "text": "“Vaqtim yo'q” e'tiroziga qaysi javob yaxshiroq?", "options": [{"id": "a", "text": "Bu muhim, vaqt ajrating"}, {"id": "b", "text": "O'zingiz bilasiz"}, {"id": "c", "text": "Qachon vaqtingiz bo'lishini bilish uchun qo'ng'iroq qilgandim"}, {"id": "d", "text": "Mayli, xayr"}], "correctOptionId": "c"}, {"id": "o-9", "text": "E'tirozlar kelib chiqishining eng ko'p uchraydigan sababi nima?", "options": [{"id": "a", "text": "Mahsulot sifati"}, {"id": "b", "text": "Mahsulot qimmatligi"}, {"id": "c", "text": "Ma'lumot yetarli emasligi"}, {"id": "d", "text": "Faqat raqobatchi borligi"}], "correctOptionId": "c"}, {"id": "o-10", "text": "E'tirozlarni bartaraf etish necha qadamdan iborat?", "options": [{"id": "a", "text": "2"}, {"id": "b", "text": "3"}, {"id": "c", "text": "4"}, {"id": "d", "text": "5"}], "correctOptionId": "b"}, {"id": "o-11", "text": "Haqiqiy e'tirozni qanday aniqlash mumkin?", "options": [{"id": "a", "text": "Faqat narxni so'rab"}, {"id": "b", "text": "Boshqa e'tirozlarni ham ko'rib, asosiysini aniqlab"}, {"id": "c", "text": "Chuqur ishlamasdan"}, {"id": "d", "text": "Taqqoslamasdan"}], "correctOptionId": "b"}, {"id": "o-12", "text": "“Tasdiqlash + shunga qaramasdan” texnikasida nima qilinadi?", "options": [{"id": "a", "text": "Narx tushiriladi"}, {"id": "b", "text": "Fikr rad qilinadi"}, {"id": "c", "text": "Tinglab, keyin yechim taklif qilinadi"}, {"id": "d", "text": "Bahs kuchaytiriladi"}], "correctOptionId": "c"}, {"id": "o-13", "text": "“Bumerang” texnikasi qaysi maqsadda qo'llaniladi?", "options": [{"id": "a", "text": "Ko'proq ma'lumot berish"}, {"id": "b", "text": "E'tirozni o'z foydasiga aylantirish"}, {"id": "c", "text": "Narxni tushirish"}, {"id": "d", "text": "Mijozni majburlash"}], "correctOptionId": "b"}, {"id": "o-14", "text": "Mijoz ishonmayotganda qaysi savol kuchli?", "options": [{"id": "a", "text": "Narxdan mamnunmisiz?"}, {"id": "b", "text": "Nima sizni ko'proq ikkilantirib turibdi?"}, {"id": "c", "text": "Savolimga javob bering"}, {"id": "d", "text": "Qachon olasiz?"}], "correctOptionId": "b"}, {"id": "o-15", "text": "Mijoz arzonlashtirishni so'rasa, lekin siz rozi bo'lmasangiz nima deysiz?", "options": [{"id": "a", "text": "Narx o'zgarmaydi"}, {"id": "b", "text": "Qo'limdan keladigan va kelmaydigan narsalar bor..."}, {"id": "c", "text": "Boshqa mahsulot oling"}, {"id": "d", "text": "Chegirma bo'lmaydi, xolos"}], "correctOptionId": "b"}, {"id": "o-16", "text": "“Keyinroq sotib olaman” e'tiroziga qanday javob beriladi?", "options": [{"id": "a", "text": "Keyin keling"}, {"id": "b", "text": "Narx pasayadi"}, {"id": "c", "text": "Hozir bilan keyinning o'rtasida nima o'zgaradi?"}, {"id": "d", "text": "Zarar ko'rasiz"}], "correctOptionId": "c"}, {"id": "o-17", "text": "“Boshqalar bilan shartnomam bor” e'tiroziga eng yaxshi yondashuv qaysi?", "options": [{"id": "a", "text": "Biz bilan ham ko'ring"}, {"id": "b", "text": "Ularning qaysi jihati sizga ko'proq yoqyapti?"}, {"id": "c", "text": "Boshqa taklif ko'rmang"}, {"id": "d", "text": "Biz yaxshiroqmiz"}], "correctOptionId": "b"}, {"id": "o-18", "text": "Mijoz “Foyda olmadim” desa, qanday javob berish to'g'ri?", "options": [{"id": "a", "text": "Narxni tushiraman"}, {"id": "b", "text": "Yana bir bor sotaman"}, {"id": "c", "text": "Sizni qo'llab-quvvatlayman"}, {"id": "d", "text": "Nima bo'lganda siz uchun foydali bo'lar edi?"}], "correctOptionId": "d"}, {"id": "o-19", "text": "Mijoz “Yo'q” desa, sotuvchining keng tarqalgan xatosi nima?", "options": [{"id": "a", "text": "Ko'proq savol berish"}, {"id": "b", "text": "Yana bir bor taklif qilishni unutish"}, {"id": "c", "text": "Narx so'rash"}, {"id": "d", "text": "Ehtiyojni aniqlash"}], "correctOptionId": "b"}, {"id": "o-20", "text": "“Argumentlar gapiradi, ...” iborasini davom ettiring.", "options": [{"id": "a", "text": "Narx o'zgaradi"}, {"id": "b", "text": "Hikoyalar esa sotadi"}, {"id": "c", "text": "Vaqt o'tadi"}, {"id": "d", "text": "Mijoz kutadi"}], "correctOptionId": "b"}]}, {"id": "closing", "type": "sales", "title": "Sotuvni yopish", "subtitle": "Qarorni harakatga olib kirish", "passThreshold": 70, "questions": [{"id": "c-1", "text": "Sotuvni yopish nima?", "options": [{"id": "a", "text": "Muloqotni tugatish"}, {"id": "b", "text": "Mijozning xaridga roziligi"}, {"id": "c", "text": "Savollarning tugashi"}, {"id": "d", "text": "Narxni qayta ko'rib chiqish"}], "correctOptionId": "b"}, {"id": "c-2", "text": "Sotuvni yopishdagi sotuvchining eng katta xatosi nima?", "options": [{"id": "a", "text": "Ortiqcha savol berish"}, {"id": "b", "text": "Mahsulot haqida ko'p gapirish"}, {"id": "c", "text": "Yetarli vaqt ajratmaslik"}, {"id": "d", "text": "Bir marta ham taklif bermaslik"}], "correctOptionId": "d"}, {"id": "c-3", "text": "Taklif bildirishdagi xatolardan biri nima?", "options": [{"id": "a", "text": "Mijozning holatini tahlil qilish"}, {"id": "b", "text": "Ideal vaziyatni kutish"}, {"id": "c", "text": "Savdolashish"}, {"id": "d", "text": "Ma'lumot berish"}], "correctOptionId": "b"}, {"id": "c-4", "text": "“Har qanday yo'q javobi ...”", "options": [{"id": "a", "text": "Savdoni tugatadi"}, {"id": "b", "text": "Xatolikdir"}, {"id": "c", "text": "Ha ga olib boradigan qadam"}, {"id": "d", "text": "Vaqt yo'qotish"}], "correctOptionId": "c"}, {"id": "c-5", "text": "“ЛПР” nimani anglatadi?", "options": [{"id": "a", "text": "Xodimlar boshqaruvchisi"}, {"id": "b", "text": "Qaror qabul qiluvchi shaxs"}, {"id": "c", "text": "Menejer"}, {"id": "d", "text": "Moliyaviy ko'rsatkich"}], "correctOptionId": "b"}, {"id": "c-6", "text": "“ЛВР” nimani anglatadi?", "options": [{"id": "a", "text": "Qarorga ta'sir qiluvchi shaxs"}, {"id": "b", "text": "Yetkazib beruvchi"}, {"id": "c", "text": "Rahbar"}, {"id": "d", "text": "Maslahatchi"}], "correctOptionId": "a"}, {"id": "c-7", "text": "Sotuvchi to'lov muddatini belgilaganda qancha vaqt berishi kerak?", "options": [{"id": "a", "text": "1 hafta"}, {"id": "b", "text": "1 kun"}, {"id": "c", "text": "Iloji boricha kamroq"}, {"id": "d", "text": "Umuman bermasligi kerak"}], "correctOptionId": "c"}, {"id": "c-8", "text": "Sotuvchi sotuvni yopa olmasligiga sabab nima bo'lishi mumkin?", "options": [{"id": "a", "text": "Mahsulot haqida ma'lumot yo'qligi"}, {"id": "b", "text": "Narx yuqori bo'lishi"}, {"id": "c", "text": "Sotuvchining qat'iyatsizligi"}, {"id": "d", "text": "Mijozning kayfiyati"}], "correctOptionId": "c"}, {"id": "c-9", "text": "Sotuvchilar qaysi kuni trening qilishi kerak?", "options": [{"id": "a", "text": "Haftaning har kuni"}, {"id": "b", "text": "Sotuvdan oldin"}, {"id": "c", "text": "Eng yaxshi kunda"}, {"id": "d", "text": "Sotuv muvaffaqiyatsizlikka uchragan kuni"}], "correctOptionId": "d"}, {"id": "c-10", "text": "Sotuvni qanday tezroq yopish mumkin?", "options": [{"id": "a", "text": "Mahsulot haqida ko'proq gapirib"}, {"id": "b", "text": "Narxni o'zgartirib"}, {"id": "c", "text": "Muddat berib"}, {"id": "d", "text": "Ko'p savol berib, to'g'ri yechimga olib borib"}], "correctOptionId": "d"}, {"id": "c-11", "text": "Sotuvni yopishda savollar qanday rol o'ynaydi?", "options": [{"id": "a", "text": "Mahsulotni yaxshiroq tushuntiradi"}, {"id": "b", "text": "Savol bergan suhbatni boshqaradi"}, {"id": "c", "text": "Faqat tezlashtiradi"}, {"id": "d", "text": "Rol o'ynamaydi"}], "correctOptionId": "b"}, {"id": "c-12", "text": "Sotuvchi nega har bir qayta bog'lanishda yangi sabab topishi kerak?", "options": [{"id": "a", "text": "Mijozni qiziqtirish uchun"}, {"id": "b", "text": "Chalg'itish uchun"}, {"id": "c", "text": "Narxni tushirish uchun"}, {"id": "d", "text": "Vaqt yutish uchun"}], "correctOptionId": "a"}, {"id": "c-13", "text": "Qayta bog'lanishda qanday katta xatolar sodir etiladi?", "options": [{"id": "a", "text": "Mahsulot haqida ko'p gapirish"}, {"id": "b", "text": "Har safar bir xil sabab bilan murojaat qilish"}, {"id": "c", "text": "Darrov “olasizmi-yo'qmi?” deb so'rash"}, {"id": "d", "text": "Hammasi to'g'ri"}], "correctOptionId": "d"}, {"id": "c-14", "text": "Qayta bog'lanish nima?", "options": [{"id": "a", "text": "Sotuvni yopish jarayoni"}, {"id": "b", "text": "Mijoz bilan yana aloqa qilib, sotuvni davom ettirish"}, {"id": "c", "text": "Shikoyatlarni hal qilish"}, {"id": "d", "text": "Yangi mahsulot haqida gaplashish"}], "correctOptionId": "b"}, {"id": "c-15", "text": "Faqat 2% mijoz qachon sotib oladi?", "options": [{"id": "a", "text": "Dastlabki aloqada"}, {"id": "b", "text": "Ikkinchi aloqada"}, {"id": "c", "text": "Narx tushganda"}, {"id": "d", "text": "Shartnoma bo'lganda"}], "correctOptionId": "a"}, {"id": "c-16", "text": "Darsda qayta bog'lanishga qaysi misol berilgan?", "options": [{"id": "a", "text": "Sovg'a yuborish"}, {"id": "b", "text": "Birovdan qarzni so'rash"}, {"id": "c", "text": "Vaqtni cho'zish"}, {"id": "d", "text": "Shartnoma qoidasi"}], "correctOptionId": "b"}, {"id": "c-17", "text": "Mijoz bilan birinchi yoki oxirgi bo'lib bog'lanishning sababi nima?", "options": [{"id": "a", "text": "Narxni muhokama qilish"}, {"id": "b", "text": "E'tiborni jalb qilish"}, {"id": "c", "text": "Esda qolish"}, {"id": "d", "text": "Tez yopish"}], "correctOptionId": "c"}, {"id": "c-18", "text": "Qayta bog'lanish instrumentlariga misollar qaysi?", "options": [{"id": "a", "text": "Telefon, email, yozma taklif, uchrashuv"}, {"id": "b", "text": "Faqat telefon"}, {"id": "c", "text": "Faqat email"}, {"id": "d", "text": "Faqat katalog"}], "correctOptionId": "a"}, {"id": "c-19", "text": "Qarorga olib kiruvchi kuchli savollardan biri qaysi?", "options": [{"id": "a", "text": "Narx yoqdimi?"}, {"id": "b", "text": "Sizni qaror qabul qilishingiz uchun bergan ma'lumotlarim yetarlimi yoki savollaringiz qoldimi?"}, {"id": "c", "text": "Hozir olasizmi?"}, {"id": "d", "text": "Nega hali o'ylayapsiz?"}], "correctOptionId": "b"}, {"id": "c-20", "text": "Yuqoridagi savol qachon beriladi?", "options": [{"id": "a", "text": "Ehtiyojni aniqlagandan keyin"}, {"id": "b", "text": "Narxni aytishdan oldin"}, {"id": "c", "text": "Taqdimotdan keyin"}, {"id": "d", "text": "Sotuvni yopgandan keyin"}], "correctOptionId": "c"}]}];
+
+/* ========= UTILS ========= */
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function safeText(el, value) {
+  if (el) el.textContent = value ?? "";
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function fmtDate(ts) {
+  if (!ts) return "—";
+  return new Date(ts).toLocaleString("uz-UZ");
+}
+
+function onlyDigits(value = "") {
+  return value.replace(/\D/g, "");
+}
+
+function validatePhone(phone) {
+  const digits = onlyDigits(phone);
+  return digits.length >= 9 && digits.length <= 15;
+}
+
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ========= META ========= */
+const psychCategoryMeta = [
+  { key: "money", label: "Pul va faktlar", icon: "💰" },
+  { key: "self", label: "Men", icon: "✋" },
+  { key: "skill", label: "Ko‘nikma va nicha", icon: "🎯" },
+  { key: "roots", label: "Oila va ildiz", icon: "🌿" },
+  { key: "wins", label: "G‘alabalar tajribasi", icon: "🏆" },
+  { key: "energy", label: "Energiya", icon: "⚡" },
+  { key: "motivation", label: "Motivatsiya va maqsadlar", icon: "🔥" },
+  { key: "environment", label: "Muhit", icon: "👥" },
+  { key: "habits", label: "Odatlar", icon: "🔁" },
+  { key: "fear", label: "Qo‘rquvlar", icon: "😨" }
+];
+
+/* ========= STATE ========= */
+const defaultState = {
+  user: { name: "", phone: "" },
+  progress: {},
+  attempts: {},
+  resultHistory: [],
+  admin: {
+    access: false,
+    promoCodes: [],
+    testVisibility: {},
+    vipVisibility: {}
+  }
+};
+
+let state = structuredClone(defaultState);
+let activeTest = null;
+let currentIndex = 0;
+let answers = {};
+let brandTapCount = 0;
+let brandTimer = null;
+
+/* ========= STORAGE ========= */
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    state = {
+      ...structuredClone(defaultState),
+      ...parsed,
+      user: { ...defaultState.user, ...(parsed.user || {}) },
+      admin: { ...defaultState.admin, ...(parsed.admin || {}) }
+    };
+  } catch {
+    state = structuredClone(defaultState);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ========= TEST HELPERS ========= */
+function getTestById(testId) {
+  return TESTS.find(t => t.id === testId) || null;
+}
+
+function attemptsToday(testId) {
+  const dates = state.attempts[testId]?.dates || [];
+  return dates.filter(d => d === todayKey()).length;
+}
+
+function remainingAttempts(testId) {
+  return Math.max(0, 3 - attemptsToday(testId));
+}
+
+function canRetake(testId) {
+  const entry = state.attempts[testId] || {};
+  const left = remainingAttempts(testId);
+
+  if (left > 0) return { allowed: true, reason: "" };
+
+  if (entry.cooldownUntil && Date.now() >= entry.cooldownUntil) {
+    return { allowed: true, reason: "" };
+  }
+
+  if (entry.cooldownUntil) {
+    const mins = Math.ceil((entry.cooldownUntil - Date.now()) / 60000);
+    return { allowed: false, reason: `${mins} daqiqadan keyin qayta topshirish mumkin` };
+  }
+
+  return { allowed: false, reason: "Bugungi urinishlar tugagan" };
+}
+
+function isUnlocked(index) {
+  const test = TESTS[index];
+  if (!test) return false;
+
+  if ((state.admin.testVisibility[test.id] ?? true) === false) return false;
+  if (index === 0) return true;
+
+  const prev = TESTS[index - 1];
+  const prevProgress = state.progress[prev.id];
+  if (!prevProgress?.completed) return false;
+  if (prev.type === "sales") return !!prevProgress.passed;
+  return true;
+}
+
+function completedAll() {
+  return TESTS.every(t => state.progress[t.id]?.completed);
+}
+
+function salesResults() {
+  return TESTS
+    .filter(t => t.type === "sales")
+    .map(t => ({
+      title: t.title,
+      percent: state.progress[t.id]?.percent || 0
+    }))
+    .filter(x => x.percent > 0);
+}
+
+/* ========= NAVIGATION ========= */
+function go(screen) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  $(screen)?.classList.remove("hidden");
+
+  if (screen === "main") renderMain();
+  if (screen === "result") renderResult();
+  if (screen === "final") renderFinal();
+  if (screen === "admin") renderAdmin();
+}
+
+/* ========= AUTH / REGISTER ========= */
+function registerUser() {
+  const name = $("nameInput").value.trim();
+  const phone = onlyDigits($("phoneInput").value.trim());
+
+  if (name.length < 2) {
+    alert("Ismni to‘g‘ri kiriting.");
+    return;
+  }
+
+  if (!validatePhone(phone)) {
+    alert("Telefon raqamni to‘g‘ri kiriting.");
+    return;
+  }
+
+  state.user.name = name;
+  state.user.phone = phone;
+  saveState();
+  go("main");
+}
+
+/* ========= MAIN ========= */
+function renderMain() {
+  safeText(
+    $("welcomeText"),
+    state.user.name
+      ? `${state.user.name}, natijangiz bosqichma-bosqich ochiladi.`
+      : "Natijangiz bosqichma-bosqich ochiladi."
+  );
+
+  safeText($("completedCount"), Object.values(state.progress).filter(v => v.completed).length);
+  safeText($("lastPercent"), state.resultHistory[0] ? `${state.resultHistory[0].percent}%` : "0%");
+  safeText($("overallState"), completedAll() ? "Yakunlandi" : "Jarayonda");
+
+  renderHistory();
+  renderTests();
+}
+
+function renderHistory() {
+  const box = $("historyBox");
+  box.innerHTML = "";
+
+  if (!state.resultHistory.length) {
+    const div = document.createElement("div");
+    div.className = "item muted";
+    div.textContent = "Hali natija yo‘q.";
+    box.appendChild(div);
+    return;
+  }
+
+  state.resultHistory.slice(0, 5).forEach(item => {
+    const wrap = document.createElement("div");
+    wrap.className = "item";
+
+    const title = document.createElement("div");
+    title.style.fontWeight = "800";
+    title.textContent = item.title;
+
+    const date = document.createElement("div");
+    date.className = "small muted";
+    date.style.marginTop = "6px";
+    date.textContent = fmtDate(item.at);
+
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.justifyContent = "space-between";
+    row.style.alignItems = "center";
+    row.style.marginTop = "10px";
+
+    const percent = document.createElement("div");
+    percent.style.fontSize = "26px";
+    percent.style.fontWeight = "900";
+    percent.textContent = `${item.percent}%`;
+
+    const pill = document.createElement("span");
+    pill.className = `pill ${item.passed ? "ok" : "no"}`;
+    pill.textContent = item.passed ? "O‘tdi" : "O‘tmadi";
+
+    row.append(percent, pill);
+    wrap.append(title, date, row);
+    box.appendChild(wrap);
+  });
+}
+
+function renderTests() {
+  const box = $("testsBox");
+  box.innerHTML = "";
+
+  TESTS.forEach((test, index) => {
+    const unlocked = isUnlocked(index);
+    const progress = state.progress[test.id];
+    const retake = canRetake(test.id);
+    const canStart = unlocked && (!progress?.completed || retake.allowed);
+
+    const card = document.createElement("div");
+    card.className = "test-card";
+
+    const top = document.createElement("div");
+    top.style.display = "flex";
+    top.style.justifyContent = "space-between";
+    top.style.gap = "10px";
+    top.style.alignItems = "flex-start";
+
+    const num = document.createElement("div");
+    num.style.width = "52px";
+    num.style.height = "52px";
+    num.style.borderRadius = "18px";
+    num.style.display = "grid";
+    num.style.placeItems = "center";
+    num.style.fontSize = "22px";
+    num.style.background = index < 2 ? "rgba(1,69,242,.18)" : "rgba(195,216,9,.18)";
+    num.textContent = index + 1;
+
+    const pills = document.createElement("div");
+    pills.style.display = "flex";
+    pills.style.gap = "8px";
+    pills.style.flexWrap = "wrap";
+
+    if (state.admin.vipVisibility[test.id]) {
+      const vip = document.createElement("span");
+      vip.className = "pill vip";
+      vip.textContent = "VIP";
+      pills.appendChild(vip);
+    }
+
+    const openPill = document.createElement("span");
+    openPill.className = `pill ${unlocked ? "ok" : "no"}`;
+    openPill.textContent = unlocked ? "Ochiq" : "Qulflangan";
+    pills.appendChild(openPill);
+
+    top.append(num, pills);
+
+    const title = document.createElement("div");
+    title.style.fontSize = "22px";
+    title.style.fontWeight = "900";
+    title.style.lineHeight = "1.25";
+    title.textContent = test.title;
+
+    const sub = document.createElement("div");
+    sub.className = "muted";
+    sub.textContent = test.subtitle;
+
+    const mini = document.createElement("div");
+    mini.className = "mini";
+    mini.style.padding = "14px";
+
+    const line1 = document.createElement("div");
+    line1.className = "small muted";
+    line1.style.display = "flex";
+    line1.style.justifyContent = "space-between";
+    line1.innerHTML = `<span>Status</span><strong style="color:white;">${
+      progress?.completed ? `${progress.percent}%` : unlocked ? "Boshlash mumkin" : "Hali yopiq"
+    }</strong>`;
+
+    const line2 = document.createElement("div");
+    line2.className = "small muted";
+    line2.style.display = "flex";
+    line2.style.justifyContent = "space-between";
+    line2.style.marginTop = "8px";
+    line2.innerHTML = `<span>Qolgan urinish</span><strong style="color:white;">${remainingAttempts(test.id)}/3</strong>`;
+
+    mini.append(line1, line2);
+
+    card.append(top, title, sub, mini);
+
+    if (progress?.completed) {
+      const progressWrap = document.createElement("div");
+      progressWrap.className = "progress";
+      const fill = document.createElement("span");
+      fill.style.width = `${progress.percent}%`;
+      progressWrap.appendChild(fill);
+      card.appendChild(progressWrap);
+    }
+
+    if (progress?.completed && !retake.allowed) {
+      const info = document.createElement("div");
+      info.className = "pill no";
+      info.style.justifyContent = "center";
+      info.textContent = retake.reason;
+      card.appendChild(info);
+    }
+
+    const btn = document.createElement("button");
+    btn.className = index < 2 ? "btn-ghost" : "btn-main";
+    btn.disabled = !canStart;
+    btn.textContent = progress?.completed ? "Qayta topshirish" : "Boshlash";
+    btn.onclick = () => canStart && startTest(test.id);
+
+    card.appendChild(btn);
+    box.appendChild(card);
+  });
+}
+
+/* ========= TEST ========= */
+function startTest(testId) {
+  activeTest = getTestById(testId);
+  if (!activeTest) return;
+
+  currentIndex = 0;
+  answers = {};
+  renderTest();
+  go("test");
+}
+
+function currentQuestion() {
+  return activeTest.questions[currentIndex];
+}
+
+function renderTest() {
+  const q = currentQuestion();
+  if (!q) return;
+
+  safeText($("testTitle"), activeTest.title);
+  safeText($("counterBadge"), `${currentIndex + 1} / ${activeTest.questions.length}`);
+  $("testProgress").style.width = `${((currentIndex + 1) / activeTest.questions.length) * 100}%`;
+  safeText($("questionText"), q.text);
+
+  $("salesRuleLine").classList.toggle("hidden", activeTest.type !== "sales");
+
+  const iqBox = $("iqBox");
+  iqBox.innerHTML = "";
+
+  if (q.image) {
+    iqBox.classList.remove("hidden");
+    const img = document.createElement("img");
+    img.src = q.image;
+    img.alt = q.text;
+    img.style.maxWidth = "100%";
+    img.style.borderRadius = "16px";
+    img.onerror = () => {
+      iqBox.innerHTML = `<div class="small">Rasm topilmadi: ${escapeHtml(q.image)}</div>`;
+    };
+    iqBox.appendChild(img);
+  } else {
+    iqBox.classList.add("hidden");
+  }
+
+  const optionsBox = $("optionsBox");
+  optionsBox.innerHTML = "";
+
+  q.options.forEach(opt => {
+    const item = document.createElement("div");
+    item.className = "option" + (answers[q.id] === opt.id ? " selected" : "");
+
+    const code = document.createElement("div");
+    code.className = "small";
+    code.style.opacity = ".7";
+    code.style.letterSpacing = ".14em";
+    code.style.textTransform = "uppercase";
+    code.textContent = `Variant ${opt.id.toUpperCase()}`;
+
+    const text = document.createElement("div");
+    text.style.marginTop = "6px";
+    text.style.fontSize = "17px";
+    text.style.fontWeight = "700";
+    text.textContent = opt.text;
+
+    item.append(code, text);
+    item.onclick = () => {
+      answers[q.id] = opt.id;
+      renderTest();
+    };
+
+    optionsBox.appendChild(item);
+  });
+
+  const nextBtn = $("nextBtn");
+  if (currentIndex < activeTest.questions.length - 1) {
+    nextBtn.textContent = "Keyingi savol";
+    nextBtn.disabled = !answers[q.id];
+    nextBtn.onclick = nextQuestion;
+  } else {
+    nextBtn.textContent = "Testni yakunlash";
+    nextBtn.disabled = activeTest.questions.some(item => !answers[item.id]);
+    nextBtn.onclick = submitTest;
+  }
+}
+
+function prevQuestion() {
+  currentIndex = Math.max(0, currentIndex - 1);
+  renderTest();
+}
+
+function nextQuestion() {
+  const q = currentQuestion();
+  if (!answers[q.id]) return;
+  if (currentIndex < activeTest.questions.length - 1) {
+    currentIndex += 1;
+    renderTest();
+  }
+}
+
+/* ========= SCORING ========= */
+function psychCategoryScores() {
+  const psychTest = TESTS.find(t => t.type === "psych");
+  if (!psychTest) return [];
+
+  return psychCategoryMeta.map(meta => {
+    const items = psychTest.questions.filter(q => q.category === meta.key);
+    let sum = 0;
+
+    items.forEach(q => {
+      const idx = q.options.findIndex(o => o.id === answers[q.id]);
+      sum += Math.max(0, idx + 1);
+    });
+
+    const percent = items.length ? Math.round((sum / (items.length * 5)) * 100) : 0;
+    const score10 = Math.round((percent / 10) * 10) / 10;
+
+    let zone = "O‘rtacha zona";
+    if (score10 >= 8) zone = "Kuchli zona";
+    else if (score10 < 6) zone = "Rivojlanish zonasi";
+
+    return { ...meta, score10, percent, zone };
+  });
+}
+
+function psychInterpret(avg) {
+  if (avg >= 8) {
+    return {
+      title: "Kuchli tayanch",
+      text: "Sizda ichki tayanch, motivatsiya va o‘sishga tayyor mindset yaxshi shakllangan."
+    };
+  }
+  if (avg >= 6.5) {
+    return {
+      title: "Barqaror potensial",
+      text: "Sizda yaxshi baza bor, lekin ayrim zonalarda tartib va ichki ishonchni mustahkamlash kerak."
+    };
+  }
+  if (avg >= 5) {
+    return {
+      title: "Rivojlanish bosqichi",
+      text: "Potensial bor, lekin ichki to‘siqlar va odatlar natijaga ta’sir qilmoqda."
+    };
+  }
+  return {
+    title: "Boshlang‘ich tiklanish",
+    text: "Avval mindset, energiya va harakat intizomini kuchaytirish foydali bo‘ladi."
+  };
+}
+
+function submitTest() {
+  if (!activeTest) return;
+
+  const total = activeTest.questions.length;
+  let percent = 0;
+  let passed = true;
+  let scoreText = "";
+
+  if (activeTest.type === "psych") {
+    const categories = psychCategoryScores();
+    const avg10 = categories.length
+      ? Math.round((categories.reduce((a, b) => a + b.score10, 0) / categories.length) * 10) / 10
+      : 0;
+
+    percent = Math.round(avg10 * 10);
+    scoreText = `${avg10.toFixed(1)} / 10`;
+
+    state.progress[activeTest.id] = {
+      completed: true,
+      percent,
+      passed: true,
+      scoreText,
+      categories,
+      avg10,
+      lastTakenAt: Date.now()
+    };
+  } else {
+    const answerable = activeTest.questions.filter(q => q.correctOptionId);
+    const correct = answerable.filter(q => answers[q.id] === q.correctOptionId).length;
+    const base = answerable.length || total || 1;
+
+    percent = Math.round((correct / base) * 100);
+    passed = activeTest.type === "iq"
+      ? true
+      : percent >= (activeTest.passThreshold || 0);
+
+    scoreText = `${correct} / ${base}`;
+
+    state.progress[activeTest.id] = {
+      completed: true,
+      percent,
+      passed,
+      scoreText,
+      lastTakenAt: Date.now()
+    };
+  }
+
+  const entry = state.attempts[activeTest.id] || { dates: [] };
+  entry.dates = [...entry.dates, todayKey()];
+
+  const todayAttemptsCount = entry.dates.filter(d => d === todayKey()).length;
+  if (activeTest.type === "sales" && !passed && todayAttemptsCount >= 3) {
+    entry.cooldownUntil = Date.now() + 12 * 60 * 60 * 1000;
+  }
+
+  state.attempts[activeTest.id] = entry;
+
+  state.resultHistory.unshift({
+    testId: activeTest.id,
+    title: activeTest.title,
+    percent,
+    passed,
+    at: Date.now()
+  });
+
+  saveState();
+  go("result");
+}
+
+function renderResult() {
+  if (!activeTest) {
+    go("main");
+    return;
+  }
+
+  if (activeTest.type === "psych") renderPsychResult();
+  else renderNormalResult();
+}
+
+function renderPsychResult() {
+  $("normalResult").classList.add("hidden");
+  $("psychResult").classList.remove("hidden");
+
+  const progress = state.progress["psych"];
+  if (!progress) return;
+
+  safeText($("psychOverall"), progress.avg10.toFixed(1));
+
+  const cats = progress.categories || [];
+  const catsBox = $("psychCats");
+  catsBox.innerHTML = "";
+
+  cats.forEach(cat => {
+    const color = cat.score10 >= 8 ? "#36ff91" : cat.score10 < 6 ? "#ff5d5d" : "#f5c84b";
+
+    const row = document.createElement("div");
+    row.className = "catRow";
+
+    const icon = document.createElement("div");
+    icon.style.fontSize = "20px";
+    icon.textContent = cat.icon;
+
+    const mid = document.createElement("div");
+
+    const top = document.createElement("div");
+    top.style.display = "flex";
+    top.style.justifyContent = "space-between";
+    top.style.gap = "10px";
+    top.style.alignItems = "center";
+
+    const label = document.createElement("div");
+    label.style.fontWeight = "700";
+    label.textContent = cat.label;
+
+    const zone = document.createElement("div");
+    zone.className = "small";
+    zone.style.color = color;
+    zone.textContent = cat.zone;
+
+    top.append(label, zone);
+
+    const bar = document.createElement("div");
+    bar.className = "barWrap";
+
+    const fill = document.createElement("span");
+    fill.style.width = `${cat.percent}%`;
+    fill.style.background = color;
+    bar.appendChild(fill);
+
+    mid.append(top, bar);
+
+    const score = document.createElement("div");
+    score.style.fontWeight = "900";
+    score.style.color = color;
+    score.textContent = cat.score10.toFixed(1);
+
+    row.append(icon, mid, score);
+    catsBox.appendChild(row);
+  });
+
+  const weak = [...cats].sort((a, b) => a.score10 - b.score10).slice(0, 3);
+  const strong = [...cats].sort((a, b) => b.score10 - a.score10).slice(0, 3);
+
+  $("weakZones").innerHTML = weak
+    .map(item => `<div style="margin-bottom:8px;">${escapeHtml(item.icon)} ${escapeHtml(item.label)} <strong style="color:#ff7a7a;">${item.score10.toFixed(1)}</strong></div>`)
+    .join("");
+
+  $("strongZones").innerHTML = strong
+    .map(item => `<div style="margin-bottom:8px;">${escapeHtml(item.icon)} ${escapeHtml(item.label)} <strong style="color:#7fff9a;">${item.score10.toFixed(1)}</strong></div>`)
+    .join("");
+
+  const interp = psychInterpret(progress.avg10);
+  safeText($("psychConclusionTitle"), interp.title);
+  safeText($("psychConclusionText"), interp.text);
+}
+
+function renderNormalResult() {
+  $("psychResult").classList.add("hidden");
+  $("normalResult").classList.remove("hidden");
+
+  const result = state.progress[activeTest.id];
+  if (!result) return;
+
+  safeText($("resultTitle"), activeTest.title);
+  safeText($("resultPercent"), `${result.percent}%`);
+  safeText($("resultScore"), result.scoreText);
+  safeText($("resultAttempts"), remainingAttempts(activeTest.id));
+  safeText($("resultNext"), result.passed ? "Ochildi" : "Qulflandi");
+
+  const status = $("resultStatus");
+  status.className = `pill ${result.passed ? "ok" : "no"}`;
+  status.textContent = result.passed ? "O‘tdingiz" : "O‘tolmadingiz";
+
+  let concl = "";
+  let desc = "";
+
+  if (activeTest.type === "iq") {
+    concl = "IQ testi yakunlandi";
+    desc = "IQ test endi correctOptionId bilan hisoblanadi. Barcha savollarga javob kalitini kiriting.";
+  } else {
+    concl = result.passed
+      ? "Bosqichdan muvaffaqiyatli o‘tdingiz"
+      : "Bu bosqichni yana mustahkamlash kerak";
+    desc = result.passed
+      ? "Natijangiz talab qilingan darajadan yuqori."
+      : "70% dan past bo‘lsa keyingi bosqich ochilmaydi.";
+  }
+
+  safeText($("resultConclusion"), concl);
+  safeText($("resultDesc"), desc);
+  safeText($("nextAfterResultBtn"), completedAll() ? "Umumiy xulosaga o‘tish" : "Davom etish");
+}
+
+function afterPsychResult() {
+  completedAll() ? go("final") : go("main");
+}
+
+function afterResultAction() {
+  completedAll() ? go("final") : go("main");
+}
+
+/* ========= FINAL ========= */
+function renderFinal() {
+  const completed = Object.values(state.progress).filter(v => v.completed).length;
+  safeText($("finalCompleted"), `${completed} / ${TESTS.length}`);
+
+  const numeric = TESTS
+    .filter(t => t.type !== "iq")
+    .map(t => state.progress[t.id]?.percent || 0)
+    .filter(v => v > 0);
+
+  const avg = numeric.length
+    ? Math.round(numeric.reduce((a, b) => a + b, 0) / numeric.length)
+    : 0;
+
+  safeText($("finalAverage"), `${avg}%`);
+
+  const sales = salesResults();
+  if (sales.length) {
+    const best = [...sales].sort((a, b) => b.percent - a.percent)[0];
+    const weak = [...sales].sort((a, b) => a.percent - b.percent)[0];
+    safeText($("bestStage"), best.title);
+    safeText($("weakStage"), weak.title);
+  } else {
+    safeText($("bestStage"), "—");
+    safeText($("weakStage"), "—");
+  }
+
+  let title = "";
+  let text = "";
+
+  if (avg >= 80) {
+    title = "Kuchli sotuv bazasi";
+    text = "Sizda sotuvning asosiy bosqichlari bo‘yicha yaxshi baza shakllangan.";
+  } else if (avg >= 65) {
+    title = "Yaxshi potensial, lekin charxlash kerak";
+    text = "Asosiy tushunchalar bor, ammo ayrim bosqichlarda aniqlik va takrorlash yetishmayapti.";
+  } else {
+    title = "Tizimli ishlash kerak";
+    text = "Bazaviy tushunchalar bor, lekin ayrim joylar hali mustahkam emas.";
+  }
+
+  safeText($("finalConclusion"), title);
+  safeText($("finalText"), text);
+}
+
+/* ========= ADMIN ========= */
+function openAdminModal() {
+  if (!FRONTEND_ADMIN_ENABLED) {
+    alert("Real admin panel uchun backend ulash kerak.");
+    return;
+  }
+  $("adminModalBg").classList.remove("hidden");
+  $("adminPasswordInput").value = "";
+  $("adminError").textContent = "Eslatma: bu frontend demo admin.";
+}
+
+function closeAdminModal() {
+  $("adminModalBg").classList.add("hidden");
+}
+
+function checkAdminPassword() {
+  const val = $("adminPasswordInput").value;
+  if (val === ADMIN_PASSWORD) {
+    state.admin.access = true;
+    saveState();
+    closeAdminModal();
+    go("admin");
+  } else {
+    $("adminError").textContent = "Parol noto‘g‘ri.";
+  }
+}
+
+function renderAdmin() {
+  safeText($("adminUserName"), state.user.name || "—");
+  safeText($("adminResultCount"), state.resultHistory.length);
+  safeText($("adminPromoCount"), state.admin.promoCodes.length);
+
+  const promoList = $("promoList");
+  promoList.innerHTML = "";
+  state.admin.promoCodes.forEach(code => {
+    const span = document.createElement("span");
+    span.className = "pill";
+    span.style.background = "#F3F4F6";
+    span.style.color = "#334155";
+    span.textContent = code;
+    promoList.appendChild(span);
+  });
+
+  $("adminTestSelect").innerHTML = TESTS
+    .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)}</option>`)
+    .join("");
+
+  const adminTestsBox = $("adminTestsBox");
+  adminTestsBox.innerHTML = "";
+
+  TESTS.forEach(test => {
+    const open = state.admin.testVisibility[test.id] ?? true;
+    const vip = state.admin.vipVisibility[test.id] ?? false;
+
+    const div = document.createElement("div");
+    div.className = "admin-row";
+
+    const top = document.createElement("div");
+    top.style.display = "flex";
+    top.style.justifyContent = "space-between";
+    top.style.alignItems = "flex-start";
+    top.style.gap = "10px";
+    top.style.flexWrap = "wrap";
+
+    const left = document.createElement("div");
+    const title = document.createElement("div");
+    title.style.fontWeight = "900";
+    title.textContent = test.title;
+
+    const meta = document.createElement("div");
+    meta.style.fontSize = "14px";
+    meta.style.color = "#667085";
+    meta.style.marginTop = "4px";
+    meta.textContent = `${test.questions.length} savol • ${test.type}`;
+
+    left.append(title, meta);
+
+    const right = document.createElement("div");
+    right.style.display = "flex";
+    right.style.gap = "8px";
+    right.style.flexWrap = "wrap";
+
+    const btnOpen = document.createElement("button");
+    btnOpen.style.background = open ? "var(--danger)" : "var(--success)";
+    btnOpen.style.color = "#fff";
+    btnOpen.style.borderRadius = "14px";
+    btnOpen.style.padding = "10px 12px";
+    btnOpen.style.fontWeight = "800";
+    btnOpen.textContent = open ? "Yopish" : "Ochish";
+    btnOpen.onclick = () => {
+      state.admin.testVisibility[test.id] = !open;
+      saveState();
+      renderAdmin();
+      renderMain();
+    };
+
+    const btnVip = document.createElement("button");
+    btnVip.style.background = "var(--warning)";
+    btnVip.style.color = "#fff";
+    btnVip.style.borderRadius = "14px";
+    btnVip.style.padding = "10px 12px";
+    btnVip.style.fontWeight = "800";
+    btnVip.textContent = vip ? "VIP ON" : "VIP OFF";
+    btnVip.onclick = () => {
+      state.admin.vipVisibility[test.id] = !vip;
+      saveState();
+      renderAdmin();
+      renderMain();
+    };
+
+    right.append(btnOpen, btnVip);
+    top.append(left, right);
+    div.appendChild(top);
+    adminTestsBox.appendChild(div);
+  });
+}
+
+function addPromoCode() {
+  const input = $("promoInput");
+  const value = input.value.trim().toUpperCase();
+  if (!value) return;
+  if (state.admin.promoCodes.includes(value)) {
+    alert("Bu promo code mavjud.");
+    return;
+  }
+  state.admin.promoCodes.push(value);
+  input.value = "";
+  saveState();
+  renderAdmin();
+}
+
+function addQuestionPlaceholder() {
+  alert("Savol qo‘shish uchun backend yoki alohida admin CRUD kerak.");
+}
+
+function removeQuestionPlaceholder() {
+  alert("Savol o‘chirish uchun backend yoki alohida admin CRUD kerak.");
+}
+
+/* ========= EXPORT ========= */
+function exportCsv() {
+  if (!state.resultHistory.length) {
+    alert("Eksport uchun natija yo‘q.");
+    return;
+  }
+
+  const rows = state.resultHistory.map(i => ({
+    Test: i.title,
+    Foiz: `${i.percent}%`,
+    Otdi: i.passed ? "Ha" : "Yo‘q",
+    Sana: new Date(i.at).toLocaleString("uz-UZ"),
+    User: state.user.name
+  }));
+
+  const headers = Object.keys(rows[0]);
+  const csv = [
+    headers.join(","),
+    ...rows.map(r =>
+      headers.map(h => `"${String(r[h]).replace(/"/g, '""')}"`).join(",")
+    )
+  ].join("\n");
+
+  downloadFile("sales-pro-results.csv", csv, "text/csv;charset=utf-8;");
+}
+
+function printPdf() {
+  if (!state.resultHistory.length) {
+    alert("Eksport uchun natija yo‘q.");
+    return;
+  }
+
+  const rows = state.resultHistory.map(i => ({
+    Test: escapeHtml(i.title),
+    Foiz: `${i.percent}%`,
+    Otdi: i.passed ? "Ha" : "Yo‘q",
+    Sana: escapeHtml(new Date(i.at).toLocaleString("uz-UZ")),
+    User: escapeHtml(state.user.name)
+  }));
+
+  const win = window.open("", "_blank");
+  if (!win) return;
+
+  win.document.write(`
+    <html>
+      <head>
+        <title>Sales Pro Natijalar</title>
+        <style>
+          body{font-family:Arial;padding:24px}
+          table{width:100%;border-collapse:collapse}
+          th,td{border:1px solid #ddd;padding:8px;text-align:left}
+          th{background:#f3f4f6}
+        </style>
+      </head>
+      <body>
+        <h1>Sales Pro Natijalar</h1>
+        <table>
+          <thead>
+            <tr>${Object.keys(rows[0]).map(h => `<th>${h}</th>`).join("")}</tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `<tr>${Object.values(r).map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      </body>
+    </html>
+  `);
+  win.document.close();
+  win.print();
+}
+
+/* ========= INIT ========= */
+function initBrandSecret() {
+  $("brandLogo")?.addEventListener("click", () => {
+    brandTapCount += 1;
+    if (brandTimer) clearTimeout(brandTimer);
+    brandTimer = setTimeout(() => { brandTapCount = 0; }, 1600);
+
+    if (brandTapCount >= 5) {
+      brandTapCount = 0;
+      openAdminModal();
+    }
+  });
+}
+
+function initInputs() {
+  $("phoneInput")?.addEventListener("input", (e) => {
+    e.target.value = onlyDigits(e.target.value);
+  });
+}
+
+function init() {
+  loadState();
+  initBrandSecret();
+  initInputs();
+
+  if ($("nameInput")) $("nameInput").value = state.user.name || "";
+  if ($("phoneInput")) $("phoneInput").value = state.user.phone || "";
+
+  if (state.user.name) go("main");
+  else go("landing");
+}
+
+window.registerUser = registerUser;
+window.go = go;
+window.prevQuestion = prevQuestion;
+window.nextQuestion = nextQuestion;
+window.afterPsychResult = afterPsychResult;
+window.afterResultAction = afterResultAction;
+window.exportCsv = exportCsv;
+window.printPdf = printPdf;
+window.openAdminModal = openAdminModal;
+window.closeAdminModal = closeAdminModal;
+window.checkAdminPassword = checkAdminPassword;
+window.addPromoCode = addPromoCode;
+window.addQuestionPlaceholder = addQuestionPlaceholder;
+window.removeQuestionPlaceholder = removeQuestionPlaceholder;
+
+init();
+</script>
+</body>
+</html>
